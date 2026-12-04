@@ -60,19 +60,25 @@ class MainActivity : FlutterActivity() {
             result.success(null)
             return
         }
-        try {
-            // "wt" truncates an existing file; some providers only accept "w".
-            val stream = try {
-                contentResolver.openOutputStream(uri, "wt")
-            } catch (e: IllegalArgumentException) {
-                contentResolver.openOutputStream(uri, "w")
+        Thread {
+            try {
+                write(uri, bytes)
+                runOnUiThread { result.success("saved") }
+            } catch (e: Exception) {
+                runOnUiThread { result.error("write", e.message, null) }
             }
-            stream?.use { it.write(bytes) }
-                ?: throw IllegalStateException("Could not open the file")
-            result.success(uri.lastPathSegment ?: "the chosen file")
+        }.start()
+    }
+
+    private fun write(uri: android.net.Uri, bytes: ByteArray) {
+        // "wt" truncates an existing file; some providers only accept "w".
+        val stream = try {
+            contentResolver.openOutputStream(uri, "wt")
         } catch (e: Exception) {
-            result.error("write", e.message, null)
+            contentResolver.openOutputStream(uri, "w")
         }
+        stream?.use { it.write(bytes) }
+            ?: throw IllegalStateException("Could not open the file")
     }
 
     companion object {

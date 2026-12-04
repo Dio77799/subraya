@@ -30,7 +30,10 @@ class AppState extends ChangeNotifier {
   Future<void> load() async {
     try {
       final raw = await storage.read();
-      if (raw != null && raw.trim().isNotEmpty) {
+      if (raw != null && raw.trim().isEmpty) {
+        throw const FormatException('the file is empty');
+      }
+      if (raw != null) {
         library.loadJson(jsonDecode(raw) as Map<String, dynamic>);
       }
     } catch (error) {
@@ -62,6 +65,12 @@ class AppState extends ChangeNotifier {
       }
     });
     return _saving;
+  }
+
+  /// Tries the last failed save again.
+  Future<void> retrySave() {
+    _dirty = true;
+    return _save();
   }
 
   void _checkUnlocked() {

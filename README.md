@@ -48,7 +48,7 @@ Download from the [latest release](https://github.com/Dio77799/subraya/releases/
 
 | Platform | File |
 |---|---|
-| Android | `subraya-android.apk` |
+| Android | `subraya-android-arm64.apk` for most phones from the last years, `subraya-android-arm32.apk` for older ones, or `subraya-android.apk` if you are not sure (bigger, works on all) |
 | Windows | `subraya-windows-x64.zip`, unzip and run `subraya.exe` |
 | Linux | `subraya-linux-x64.tar.gz`, extract and run `subraya` |
 

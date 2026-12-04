@@ -68,7 +68,7 @@ Future<String?> saveWithSystemDialog(
       'mime': _mimeTypes[suggestedName.split('.').last] ?? 'text/plain',
       'bytes': bytes,
     });
-    return saved == null ? null : 'Saved $suggestedName.';
+    return saved == null ? null : 'Saved.';
   }
   final location = await getSaveLocation(suggestedName: suggestedName);
   if (location == null) return null;

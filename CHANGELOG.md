@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.1
+
+1. Smaller Android downloads: separate APKs for 64 bit and 32 bit phones, plus the universal one.
+2. A failed save shows "Try again", and saving on Android no longer blocks the screen.
+3. An empty saved library is treated as damaged instead of being overwritten.
+4. Import reads UTF 16 files, and UTF 8 files with a broken byte keep their accents.
+5. Kindle PDFs: a short highlight and a longer one on the same page are no longer merged.
+
 ## 0.1.0
 
 First release.

@@ -108,7 +108,8 @@ ImportResult parseKindleClippings(String content) {
     if (previousIndex != null) {
       final previous = highlights[previousIndex];
       if (_rangesTouch(location, previous.location) &&
-          _isEditOf(text, previous.text)) {
+          _isEditOf(text, previous.text) &&
+          _closeEnough(location, text, previous.text)) {
         // An edited highlight: keep the longer version, and the note.
         if (text.length > previous.text.length) {
           highlights[previousIndex] = Highlight(
@@ -198,4 +199,14 @@ bool _rangesTouch(String? a, String? b) {
   final rb = _range(b);
   if (ra == null || rb == null) return false;
   return ra.$1 <= rb.$2 + 1 && rb.$1 <= ra.$2 + 1;
+}
+
+/// Kindle locations are fine grained, so touching ranges are enough. A page
+/// holds many highlights, so on a page the two texts must also be of similar
+/// length: "Love." and a whole paragraph that starts with it stay separate.
+bool _closeEnough(String? location, String a, String b) {
+  if (location == null || !location.startsWith('Page')) return true;
+  final shorter = a.length < b.length ? a.length : b.length;
+  final longer = a.length < b.length ? b.length : a.length;
+  return shorter * 2 >= longer;
 }

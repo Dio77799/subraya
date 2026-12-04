@@ -33,17 +33,22 @@ jobs:
           echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/upload.p12"
           export SUBRAYA_KEYSTORE="$RUNNER_TEMP/upload.p12"
           flutter build apk --release
-          rm "$RUNNER_TEMP/upload.p12"
           cp build/app/outputs/flutter-apk/app-release.apk subraya-android.apk
+          flutter build apk --release --split-per-abi --target-platform android-arm64,android-arm
+          cp build/app/outputs/flutter-apk/app-arm64-v8a-release.apk subraya-android-arm64.apk
+          cp build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk subraya-android-arm32.apk
+          rm "$RUNNER_TEMP/upload.p12"
       - name: Check the APK has no internet permission
         run: |
           AAPT=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)
-          "$AAPT" dump permissions subraya-android.apk | tee permissions.txt
-          if grep -q "android.permission.INTERNET" permissions.txt; then exit 1; fi
+          for apk in subraya-android*.apk; do
+            "$AAPT" dump permissions "$apk" | tee permissions.txt
+            if grep -q "android.permission.INTERNET" permissions.txt; then exit 1; fi
+          done
       - uses: actions/upload-artifact@v7
         with:
           name: android
-          path: subraya-android.apk
+          path: subraya-android*.apk
 
   linux:
     runs-on: ubuntu-latest
