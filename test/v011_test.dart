@@ -59,6 +59,13 @@ void main() {
       expect(decodeText(bytes), 'Canción,¡QUÉ”');
     });
 
+    test('emoji and a single accent with a broken byte stay UTF 8', () {
+      final emoji = [...utf8.encode('café 😀😀 libro'), 0xFF];
+      expect(decodeText(emoji), startsWith('café 😀😀 libro'));
+      final one = [...utf8.encode('Canción'), 0x92];
+      expect(decodeText(one), startsWith('Canción'));
+    });
+
     test('UTF 16 with a byte order mark', () {
       const text = 'Highlight,Book\nCañón,Libro\n';
       final le = [

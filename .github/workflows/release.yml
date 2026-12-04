@@ -34,9 +34,10 @@ jobs:
           export SUBRAYA_KEYSTORE="$RUNNER_TEMP/upload.p12"
           # Only split APKs: Flutter gives each one its own version code, so a
           # universal APK next to them would block updates across files.
-          flutter build apk --release --split-per-abi --target-platform android-arm64,android-arm
+          flutter build apk --release --split-per-abi --target-platform android-arm64,android-arm,android-x64
           cp build/app/outputs/flutter-apk/app-arm64-v8a-release.apk subraya-android-arm64.apk
           cp build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk subraya-android-arm32.apk
+          cp build/app/outputs/flutter-apk/app-x86_64-release.apk subraya-android-x64.apk
           rm "$RUNNER_TEMP/upload.p12"
       - name: Check the APK has no internet permission
         run: |

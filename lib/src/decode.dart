@@ -16,7 +16,7 @@ String decodeText(List<int> bytes) {
   } on FormatException {
     // Mostly real UTF 8 sequences with a broken byte or two: still UTF 8.
     final (good, bad) = _utf8Score(bytes);
-    if (good > bad) {
+    if (good > 0 && good >= bad) {
       return utf8.decode(bytes, allowMalformed: true);
     }
     return String.fromCharCodes(bytes.map(_cp1252));
@@ -31,7 +31,7 @@ String _utf16(List<int> bytes, {required bool little}) {
   return String.fromCharCodes(units);
 }
 
-/// Counts well formed two and three byte UTF 8 sequences, and high bytes
+/// Counts well formed two, three and four byte UTF 8 sequences, and high bytes
 /// that are not part of one.
 (int, int) _utf8Score(List<int> b) {
   var count = 0;
@@ -45,6 +45,13 @@ String _utf16(List<int> bytes, {required bool little}) {
     } else if (c >= 0xE0 && c <= 0xEF && cont(i + 1) && cont(i + 2)) {
       count++;
       i += 2;
+    } else if (c >= 0xF0 &&
+        c <= 0xF4 &&
+        cont(i + 1) &&
+        cont(i + 2) &&
+        cont(i + 3)) {
+      count++;
+      i += 3;
     } else if (c >= 0x80) {
       bad++;
     }
