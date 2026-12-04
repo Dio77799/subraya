@@ -1,0 +1,23 @@
+name: Bug
+description: Something does not work
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what you saw instead.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Subraya version and platform
+      placeholder: 0.1.0 on Android 14
+    validations:
+      required: true
+  - type: textarea
+    id: sample
+    attributes:
+      label: Sample file (for import problems)
+      description: A few entries that fail, with the book text replaced by your own words.
+      render: text

@@ -1,0 +1,10 @@
+name: Idea
+description: A new format, a feature or a change
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would help you
+      description: The problem first, then the idea.
+    validations:
+      required: true
