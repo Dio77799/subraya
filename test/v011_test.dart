@@ -50,6 +50,15 @@ void main() {
       expect(decodeText(bytes), endsWith(' más'));
     });
 
+    test('a real Windows 1252 file is not mistaken for UTF 8', () {
+      // "Canción,¡QUÉ”": É (C9) followed by ” (94) looks like one UTF 8 pair.
+      final bytes = [
+        ...latin1.encode('Canci'), 0xF3, ...latin1.encode('n,'), 0xA1, //
+        ...latin1.encode('QU'), 0xC9, 0x94,
+      ];
+      expect(decodeText(bytes), 'Canción,¡QUÉ”');
+    });
+
     test('UTF 16 with a byte order mark', () {
       const text = 'Highlight,Book\nCañón,Libro\n';
       final le = [

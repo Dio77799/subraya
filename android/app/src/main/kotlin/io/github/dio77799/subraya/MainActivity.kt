@@ -64,7 +64,7 @@ class MainActivity : FlutterActivity() {
             try {
                 write(uri, bytes)
                 runOnUiThread { result.success("saved") }
-            } catch (e: Exception) {
+            } catch (e: Throwable) {
                 runOnUiThread { result.error("write", e.message, null) }
             }
         }.start()

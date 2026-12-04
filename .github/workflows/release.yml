@@ -32,8 +32,8 @@ jobs:
           if [ -z "$KEYSTORE_BASE64" ]; then echo "Missing signing key"; exit 1; fi
           echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/upload.p12"
           export SUBRAYA_KEYSTORE="$RUNNER_TEMP/upload.p12"
-          flutter build apk --release
-          cp build/app/outputs/flutter-apk/app-release.apk subraya-android.apk
+          # Only split APKs: Flutter gives each one its own version code, so a
+          # universal APK next to them would block updates across files.
           flutter build apk --release --split-per-abi --target-platform android-arm64,android-arm
           cp build/app/outputs/flutter-apk/app-arm64-v8a-release.apk subraya-android-arm64.apk
           cp build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk subraya-android-arm32.apk

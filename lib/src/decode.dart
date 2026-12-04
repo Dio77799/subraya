@@ -14,8 +14,9 @@ String decodeText(List<int> bytes) {
   try {
     return utf8.decode(bytes);
   } on FormatException {
-    // Real UTF 8 sequences with one broken byte: still UTF 8.
-    if (_utf8Sequences(bytes) > 0) {
+    // Mostly real UTF 8 sequences with a broken byte or two: still UTF 8.
+    final (good, bad) = _utf8Score(bytes);
+    if (good > bad) {
       return utf8.decode(bytes, allowMalformed: true);
     }
     return String.fromCharCodes(bytes.map(_cp1252));
@@ -30,9 +31,11 @@ String _utf16(List<int> bytes, {required bool little}) {
   return String.fromCharCodes(units);
 }
 
-/// Counts well formed two and three byte UTF 8 sequences.
-int _utf8Sequences(List<int> b) {
+/// Counts well formed two and three byte UTF 8 sequences, and high bytes
+/// that are not part of one.
+(int, int) _utf8Score(List<int> b) {
   var count = 0;
+  var bad = 0;
   bool cont(int i) => i < b.length && b[i] & 0xC0 == 0x80;
   for (var i = 0; i < b.length; i++) {
     final c = b[i];
@@ -42,9 +45,11 @@ int _utf8Sequences(List<int> b) {
     } else if (c >= 0xE0 && c <= 0xEF && cont(i + 1) && cont(i + 2)) {
       count++;
       i += 2;
+    } else if (c >= 0x80) {
+      bad++;
     }
   }
-  return count;
+  return (count, bad);
 }
 
 // Windows 1252 differs from Latin 1 only in 0x80 to 0x9F.

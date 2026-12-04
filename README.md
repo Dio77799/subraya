@@ -48,11 +48,12 @@ Download from the [latest release](https://github.com/Dio77799/subraya/releases/
 
 | Platform | File |
 |---|---|
-| Android | `subraya-android-arm64.apk` for most phones from the last years, `subraya-android-arm32.apk` for older ones, or `subraya-android.apk` if you are not sure (bigger, works on all) |
+| Android | `subraya-android-arm64.apk` for most phones made since 2017, `subraya-android-arm32.apk` for older ones |
 | Windows | `subraya-windows-x64.zip`, unzip and run `subraya.exe` |
 | Linux | `subraya-linux-x64.tar.gz`, extract and run `subraya` |
 
-`SHA256SUMS.txt` in the same release lets you check the files. macOS and iOS come later.
+`SHA256SUMS.txt` in the same release lets you check the files. On Android, update with the same file you
+installed; 0.1.0 used a single `subraya-android.apk`, and either new file updates it. macOS and iOS come later.
 
 ## Getting your highlights
 
