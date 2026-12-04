@@ -197,7 +197,7 @@ void main() {
       final state = AppState(storage);
       await state.load();
       expect(state.loadError, isNotNull);
-      await state.addAll(sampleDeck());
+      expect(() => state.addAll(sampleDeck()), throwsStateError);
       expect(storage.data, '{broken');
     });
 

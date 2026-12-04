@@ -63,9 +63,7 @@ ImportResult parseKoreaderJson(String content) {
           location: location.isEmpty ? null : location,
           note: _string(entry['note']),
           source: 'koreader',
-          addedAt: time is int
-              ? DateTime.fromMillisecondsSinceEpoch(time * 1000, isUtc: true)
-              : null,
+          addedAt: _time(time),
         ),
       );
     }
@@ -79,4 +77,10 @@ String? _string(Object? value) {
     return trimmed.isEmpty ? null : trimmed;
   }
   return null;
+}
+
+/// Seconds since 1970, if the value is a plausible date.
+DateTime? _time(Object? value) {
+  if (value is! int || value < 0 || value > 32503680000) return null;
+  return DateTime.fromMillisecondsSinceEpoch(value * 1000, isUtc: true);
 }

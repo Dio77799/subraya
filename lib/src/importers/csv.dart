@@ -20,6 +20,7 @@ ImportResult parseCsvHighlights(
   if (cleaned.trim().isEmpty) return const ImportResult([]);
 
   final rows = parseCsv(cleaned, separator: _guessSeparator(cleaned));
+  if (rows.isEmpty) return const ImportResult([]);
   final header = rows.first.map((h) => h.trim().toLowerCase()).toList();
   final textIndex = _find(header, _textColumns);
   if (textIndex == null) {

@@ -68,8 +68,11 @@ class _LibraryPageState extends State<LibraryPage> {
                         ].join(' · '),
                       ),
                       trailing: PopupMenuButton<String>(
-                        onSelected: (action) {
-                          if (action == 'delete') widget.state.remove(item.id);
+                        onSelected: (action) async {
+                          if (action == 'delete' &&
+                              await _confirmDelete(context)) {
+                            await widget.state.remove(item.id);
+                          }
                           if (action == 'restore') {
                             widget.state.restore(item.id);
                           }
@@ -92,5 +95,29 @@ class _LibraryPageState extends State<LibraryPage> {
         ),
       ],
     );
+  }
+
+  Future<bool> _confirmDelete(BuildContext context) async {
+    final answer = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Delete this highlight?'),
+        content: const Text(
+          'It leaves your library and its review history. To only stop '
+          'reviewing it, use Discard during review instead.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+    return answer == true;
   }
 }

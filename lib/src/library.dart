@@ -105,7 +105,10 @@ class Library {
   List<Highlight> todayQueue() {
     final limit = remainingToday;
     if (limit == 0) return const [];
-    final nowUtc = now.toUtc();
+    // Anything due before tomorrow starts counts as due today, so a highlight
+    // reviewed at night is ready the next morning.
+    final today = now;
+    final endOfToday = DateTime(today.year, today.month, today.day + 1).toUtc();
     final due = <Highlight>[];
     final fresh = <Highlight>[];
     for (final item in _highlights.values) {
@@ -113,7 +116,7 @@ class Library {
       final card = _cards[item.id];
       if (card == null) {
         fresh.add(item);
-      } else if (!card.due.isAfter(nowUtc)) {
+      } else if (card.due.isBefore(endOfToday)) {
         due.add(item);
       }
     }
@@ -171,7 +174,7 @@ class Library {
   /// otherwise ending yesterday.
   int get streak {
     var day = DateTime(now.year, now.month, now.day);
-    if (reviewedOn(day) == 0) day = day.subtract(const Duration(days: 1));
+    if (reviewedOn(day) == 0) day = DateTime(day.year, day.month, day.day - 1);
     var count = 0;
     while (reviewedOn(day) > 0) {
       count++;
@@ -198,34 +201,53 @@ class Library {
     'reviewsPerDay': Map<String, int>.from(_reviewsPerDay),
   };
 
+  /// Replaces everything with the data from [toJson]. The data is read in
+  /// full first, so a broken file throws and leaves the library as it was.
   void loadJson(Map<String, dynamic> json) {
-    _highlights.clear();
-    _cards.clear();
-    _discarded.clear();
-    _reviewsPerDay.clear();
-    dailyGoal = (json['dailyGoal'] as num?)?.toInt() ?? dailyGoal;
-    for (final raw in (json['highlights'] as List? ?? const [])) {
-      final item = Highlight.fromJson(Map<String, dynamic>.from(raw as Map));
-      _highlights[item.id] = item;
+    final goal = json['dailyGoal'];
+    final highlights = json['highlights'] ?? const [];
+    if (highlights is! List) {
+      throw const FormatException('"highlights" must be a list');
     }
+    final newHighlights = <String, Highlight>{};
+    for (final raw in highlights) {
+      final item = Highlight.fromJson(Map<String, dynamic>.from(raw as Map));
+      newHighlights[item.id] = item;
+    }
+    final newCards = <String, fsrs.Card>{};
     final cards = Map<String, dynamic>.from(json['cards'] as Map? ?? const {});
     for (final entry in cards.entries) {
-      if (!_highlights.containsKey(entry.key)) continue;
+      if (!newHighlights.containsKey(entry.key)) continue;
       final map = Map<String, dynamic>.from(entry.value as Map);
       for (final key in ['stability', 'difficulty']) {
         final value = map[key];
         if (value is num) map[key] = value.toDouble();
       }
-      _cards[entry.key] = fsrs.Card.fromMap(map);
+      newCards[entry.key] = fsrs.Card.fromMap(map);
     }
-    _discarded.addAll(
-      (json['discarded'] as List? ?? const []).cast<String>().where(
-        _highlights.containsKey,
-      ),
-    );
+    final newDiscarded = (json['discarded'] as List? ?? const [])
+        .cast<String>()
+        .where(newHighlights.containsKey)
+        .toSet();
     final perDay = Map<String, dynamic>.from(
       json['reviewsPerDay'] as Map? ?? const {},
     );
-    perDay.forEach((k, v) => _reviewsPerDay[k] = (v as num).toInt());
+    final newPerDay = {
+      for (final e in perDay.entries) e.key: (e.value as num).toInt(),
+    };
+
+    _highlights
+      ..clear()
+      ..addAll(newHighlights);
+    _cards
+      ..clear()
+      ..addAll(newCards);
+    _discarded
+      ..clear()
+      ..addAll(newDiscarded);
+    _reviewsPerDay
+      ..clear()
+      ..addAll(newPerDay);
+    if (goal is num && goal >= 1 && goal <= 50) dailyGoal = goal.toInt();
   }
 }

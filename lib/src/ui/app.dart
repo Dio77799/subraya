@@ -79,11 +79,13 @@ class _HomePageState extends State<HomePage> {
           body: SafeArea(
             child: Column(
               children: [
-                if (state.loadError != null)
-                  MaterialBanner(
-                    content: Text(state.loadError!),
-                    actions: const [SizedBox.shrink()],
-                  ),
+                for (final message in [state.loadError, state.saveError])
+                  if (message != null)
+                    MaterialBanner(
+                      leading: const Icon(Icons.error_outline),
+                      content: Text(message),
+                      actions: const [SizedBox.shrink()],
+                    ),
                 Expanded(child: pages[_tab]),
               ],
             ),

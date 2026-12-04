@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'src/app_state.dart';
+import 'src/decode.dart';
 import 'src/storage.dart';
 import 'src/ui/app.dart';
 import 'src/ui/import_page.dart';
@@ -37,30 +38,40 @@ Future<PickedFile?> pickWithSystemDialog(
 ) async {
   final file = await openFile(
     acceptedTypeGroups: [
-      XTypeGroup(
-        label: label,
-        extensions: extensions,
-        mimeTypes: {for (final e in extensions) ?_mimeTypes[e]}.toList(),
-      ),
+      Platform.isAndroid
+          // Android file providers often report .json, .md and .csv as
+          // application/octet-stream, so a type filter would hide them. The
+          // importer checks the content anyway.
+          ? XTypeGroup(label: label, mimeTypes: const ['*/*'])
+          : XTypeGroup(
+              label: label,
+              extensions: extensions,
+              mimeTypes: {for (final e in extensions) ?_mimeTypes[e]}.toList(),
+            ),
     ],
   );
   if (file == null) return null;
-  final bytes = await file.readAsBytes();
-  return (name: file.name, content: utf8.decode(bytes, allowMalformed: true));
+  return (name: file.name, content: decodeText(await file.readAsBytes()));
 }
+
+const _saveChannel = MethodChannel('subraya/save');
 
 Future<String?> saveWithSystemDialog(
   String suggestedName,
   String content,
 ) async {
-  if (Platform.isAndroid || Platform.isIOS) {
-    // The file picker cannot save files on phones, and Subraya asks for no
-    // storage permission, so the text goes to the clipboard instead.
-    await Clipboard.setData(ClipboardData(text: content));
-    return 'Copied to the clipboard. Paste it into a note or a file to keep it.';
+  final bytes = Uint8List.fromList(utf8.encode(content));
+  if (Platform.isAndroid) {
+    // The system "Save as" screen: no storage permission needed.
+    final saved = await _saveChannel.invokeMethod<String>('save', {
+      'name': suggestedName,
+      'mime': _mimeTypes[suggestedName.split('.').last] ?? 'text/plain',
+      'bytes': bytes,
+    });
+    return saved == null ? null : 'Saved $suggestedName.';
   }
   final location = await getSaveLocation(suggestedName: suggestedName);
   if (location == null) return null;
-  await File(location.path).writeAsString(content, flush: true);
+  await File(location.path).writeAsBytes(bytes, flush: true);
   return 'Saved to ${location.path}';
 }

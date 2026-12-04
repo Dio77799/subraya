@@ -15,6 +15,20 @@ class ReviewPage extends StatelessWidget {
     final library = state.library;
     final theme = Theme.of(context);
 
+    if (state.locked) {
+      return _Message(
+        icon: Icons.error_outline,
+        title: 'Your library could not be read',
+        body: 'Nothing was changed. Restore a backup to keep going.',
+        actions: [
+          FilledButton(
+            onPressed: onImport,
+            child: const Text('Restore a backup'),
+          ),
+        ],
+      );
+    }
+
     if (library.isEmpty) {
       return _Message(
         icon: Icons.format_quote,

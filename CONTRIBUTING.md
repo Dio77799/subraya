@@ -22,8 +22,8 @@ book text is usually under copyright.
 
 4. Keep the app offline. A change that adds a network call, a tracking library or a new Android permission will
    not be merged.
-5. Check the box in the pull request template that says you agree to [CLA.md](CLA.md). It is needed once, and
-   it lets the project also offer a commercial license. Your contribution stays available under AGPL.
+5. Check the box in the pull request template that says you agree to [CLA.md](CLA.md). It lets the project
+   also offer a commercial license. Your contribution stays available under AGPL.
 
 ## Code layout
 

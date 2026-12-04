@@ -32,9 +32,16 @@ class FileStorage implements Storage {
   Future<void> write(String data) async {
     final file = await _file();
     // Write to a temporary file first so a crash never leaves half a library.
-    final temp = File('${file.path}.tmp');
-    await temp.writeAsString(data, flush: true);
-    await temp.rename(file.path);
+    final temp = File(
+      '${file.path}.${DateTime.now().microsecondsSinceEpoch}.tmp',
+    );
+    try {
+      await temp.writeAsString(data, flush: true);
+      await temp.rename(file.path);
+    } catch (_) {
+      if (await temp.exists()) await temp.delete();
+      rethrow;
+    }
   }
 }
 

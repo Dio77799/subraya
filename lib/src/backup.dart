@@ -20,16 +20,23 @@ Map<String, dynamic> readBackup(String content) {
     throw const ImportFormatException('This is not a Subraya backup.');
   }
   final version = decoded['version'];
-  if (version is! int || version > 1) {
+  if (version is! int || version < 1) {
+    throw const ImportFormatException('This backup has no valid version.');
+  }
+  if (version > 1) {
     throw const ImportFormatException(
       'This backup was made by a newer version of Subraya. Update the app first.',
     );
   }
+  if (decoded['highlights'] is! List) {
+    throw const ImportFormatException('This backup has no highlights list.');
+  }
   return decoded;
 }
 
-/// All highlights as Markdown, one section per book. The same file can be
-/// imported again with the Markdown importer.
+/// All highlights as Markdown, one section per book. Importing it again with
+/// the Markdown importer brings back each highlight with its book and author;
+/// locations and notes are written for reading and are not read back.
 String exportMarkdown(Library library) {
   final byBook = <String, List<Highlight>>{};
   for (final item in library.highlights) {

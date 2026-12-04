@@ -18,8 +18,8 @@ before you would forget it.
 
 1. Imports your highlights from Kindle (`My Clippings.txt`), KOReader (the JSON from its exporter), Markdown and
    CSV files.
-2. Shows 5 to 15 of them a day (you choose), mixing ones that are due with new ones, and never more than 3 from
-   the same book in one session.
+2. Shows 5 to 15 of them a day (you choose), mixing ones that are due with new ones, and at most 3 from the same
+   book when your library has enough books.
 3. Schedules the next review with [FSRS](https://github.com/open-spaced-repetition/dart-fsrs), the same
    spaced repetition algorithm modern Anki uses.
 4. Keeps a streak. No points, no leagues.
@@ -39,7 +39,8 @@ A highlight is not a question with a right answer, so the buttons say how often 
 1. No account, no server, no analytics, no crash reports.
 2. The Android app does not ask for the internet permission. You can check it in
    [`AndroidManifest.xml`](android/app/src/main/AndroidManifest.xml), and the release build checks the APK too.
-3. Your library is one JSON file in the app's private folder. Export it from the Import tab any time.
+3. Your library is one JSON file in the app's private folder. Android's automatic Google backup and device
+   transfer are turned off for it, so the only copies are the ones you export from the Import tab.
 
 ## Install
 
@@ -67,8 +68,10 @@ of a highlight, Subraya keeps the longer one.
 
 Not sure yet? Tap "Try the sample deck" for seven short lines written for the app.
 
-On a phone, "Back up everything" and "Export as Markdown" copy the file to the clipboard, because the app asks
-for no storage permission. On Windows and Linux they open a save dialog.
+"Back up everything" and "Export as Markdown" open the system's save screen, so you pick the folder and the app
+needs no storage permission. Markdown exports bring back each highlight with its book and author if you import
+them again; locations and notes are there for reading. CSV files saved by Excel in the older Windows encoding keep
+their accents.
 
 ## Roadmap
 
@@ -93,7 +96,7 @@ flutter run
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). Pull requests need a one time agreement, [CLA.md](CLA.md), so the project
+See [CONTRIBUTING.md](CONTRIBUTING.md). Pull requests need an agreement, [CLA.md](CLA.md), so the project
 can also be offered under a commercial license to organizations. Your code stays open under AGPL.
 
 ## Support

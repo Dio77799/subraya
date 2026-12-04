@@ -135,6 +135,7 @@ class ImportPage extends StatelessWidget {
             leading: const Icon(Icons.upload_file),
             title: Text(format.label),
             subtitle: Text(format.hint),
+            enabled: !state.locked,
             onTap: () => _import(context, format),
           ),
         const ListTile(
@@ -148,6 +149,7 @@ class ImportPage extends StatelessWidget {
           leading: const Icon(Icons.auto_stories_outlined),
           title: const Text('Sample deck'),
           subtitle: const Text('Seven short lines written for Subraya'),
+          enabled: !state.locked,
           onTap: () async {
             final messenger = ScaffoldMessenger.of(context);
             final added = await state.addAll(sampleDeck());
@@ -169,14 +171,14 @@ class ImportPage extends StatelessWidget {
           subtitle: const Text(
             'Highlights, review history and streak, as one JSON file',
           ),
-          enabled: !state.library.isEmpty,
+          enabled: !state.locked && !state.library.isEmpty,
           onTap: () => _export(context, markdown: false),
         ),
         ListTile(
           leading: const Icon(Icons.description_outlined),
           title: const Text('Export as Markdown'),
           subtitle: const Text('One section per book, readable anywhere'),
-          enabled: !state.library.isEmpty,
+          enabled: !state.locked && !state.library.isEmpty,
           onTap: () => _export(context, markdown: true),
         ),
         ListTile(

@@ -107,10 +107,18 @@ ImportResult parseKindleClippings(String content) {
     final previousIndex = lastIndexByBook[book];
     if (previousIndex != null) {
       final previous = highlights[previousIndex];
-      if (_isEditOf(text, previous.text)) {
-        // An edited highlight: keep the longer version.
+      if (_rangesTouch(location, previous.location) &&
+          _isEditOf(text, previous.text)) {
+        // An edited highlight: keep the longer version, and the note.
         if (text.length > previous.text.length) {
-          highlights[previousIndex] = highlight;
+          highlights[previousIndex] = Highlight(
+            text: text,
+            book: book,
+            author: author,
+            location: location,
+            note: previous.note,
+            source: 'kindle',
+          );
         }
         skipped++;
         continue;
@@ -181,3 +189,13 @@ bool _isEditOf(String a, String b) {
 
 String _trimEnd(String value) =>
     value.replaceFirst(RegExp(r"""[\s.,;:!?…'"”’)\]]+$"""), '');
+
+/// Both locations known and overlapping or next to each other. Without
+/// locations two highlights are never merged.
+bool _rangesTouch(String? a, String? b) {
+  if (a == null || b == null) return false;
+  final ra = _range(a);
+  final rb = _range(b);
+  if (ra == null || rb == null) return false;
+  return ra.$1 <= rb.$2 + 1 && rb.$1 <= ra.$2 + 1;
+}

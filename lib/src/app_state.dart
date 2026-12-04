@@ -14,7 +14,18 @@ class AppState extends ChangeNotifier {
   final Storage storage;
   final Library library;
   bool loaded = false;
+
+  /// Set when the saved library exists but could not be read. Until a backup
+  /// is restored the app changes nothing, so the file is never overwritten.
   String? loadError;
+
+  /// Set when the last save failed. Cleared by the next save that works.
+  String? saveError;
+
+  bool get locked => loadError != null;
+
+  Future<void> _saving = Future.value();
+  bool _dirty = false;
 
   Future<void> load() async {
     try {
@@ -23,33 +34,58 @@ class AppState extends ChangeNotifier {
         library.loadJson(jsonDecode(raw) as Map<String, dynamic>);
       }
     } catch (error) {
-      // Never overwrite a file we could not read.
-      loadError = 'Could not read your saved library: $error';
+      loadError =
+          'Could not read your saved library ($error). Nothing will be '
+          'changed until you restore a backup from the Import tab.';
     }
     loaded = true;
     notifyListeners();
   }
 
-  Future<void> _save() async {
-    if (loadError != null) return;
-    await storage.write(exportBackup(library));
+  /// Saves one at a time, always the newest state. A change made while a save
+  /// is running is written by the next one.
+  Future<void> _save() {
+    if (locked) return _saving;
+    _dirty = true;
+    _saving = _saving.then((_) async {
+      if (!_dirty) return;
+      _dirty = false;
+      try {
+        await storage.write(exportBackup(library));
+        if (saveError != null) {
+          saveError = null;
+          notifyListeners();
+        }
+      } catch (error) {
+        saveError = 'Could not save your library: $error';
+        notifyListeners();
+      }
+    });
+    return _saving;
+  }
+
+  void _checkUnlocked() {
+    if (locked) throw StateError(loadError!);
   }
 
   /// Replaces the whole library with a backup made by [exportBackup].
   /// Throws [ImportFormatException] and changes nothing if the file is not one.
   Future<int> restoreBackup(String content) async {
     final data = readBackup(content);
-    final restored = Library();
-    restored.loadJson(data);
-    library.loadJson(data);
+    try {
+      library.loadJson(data);
+    } catch (error) {
+      throw ImportFormatException('This backup is damaged: $error');
+    }
     // A good backup also fixes a library that could not be read at start.
     loadError = null;
     notifyListeners();
     await _save();
-    return restored.length;
+    return library.length;
   }
 
   Future<AddResult> addAll(Iterable<Highlight> items) async {
+    _checkUnlocked();
     final result = library.addAll(items);
     notifyListeners();
     await _save();
@@ -57,24 +93,28 @@ class AppState extends ChangeNotifier {
   }
 
   Future<void> review(String id, ReviewChoice choice) async {
+    _checkUnlocked();
     library.review(id, choice);
     notifyListeners();
     await _save();
   }
 
   Future<void> remove(String id) async {
+    _checkUnlocked();
     library.remove(id);
     notifyListeners();
     await _save();
   }
 
   Future<void> restore(String id) async {
+    _checkUnlocked();
     library.restore(id);
     notifyListeners();
     await _save();
   }
 
   Future<void> setDailyGoal(int goal) async {
+    _checkUnlocked();
     library.dailyGoal = goal;
     notifyListeners();
     await _save();

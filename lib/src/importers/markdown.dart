@@ -1,6 +1,7 @@
 import '../models.dart';
 
-final _heading = RegExp(r'^(#{1,6})\s+(.*?)\s*#*\s*$');
+final _heading = RegExp(r'^(#{1,6})\s+(.*?)(?:\s+#+)?\s*$');
+final _thematicBreak = RegExp(r'^\s{0,3}([-*_])(?:\s*\1){2,}\s*$');
 final _bullet = RegExp(r'^\s{0,3}(?:[-*+]|\d+[.)])\s+(.*)$');
 final _author = RegExp(
   r'^[*_]*(?:by\s+|author[*_]*\s*:[*_]*\s*)(.+?)[*_]*$',
@@ -37,7 +38,7 @@ ImportResult parseMarkdownHighlights(
         if (match == null) continue;
         final value = _unquote(match.group(2)!.trim());
         if (match.group(1)!.toLowerCase() == 'title') {
-          book = value;
+          if (value.isNotEmpty) book = value;
         } else {
           author = value;
         }
@@ -70,7 +71,8 @@ ImportResult parseMarkdownHighlights(
     if (heading != null) {
       flush();
       if (heading.group(1)!.length <= 2) {
-        book = heading.group(2)!.trim();
+        final title = heading.group(2)!.trim();
+        book = title.isEmpty ? fallbackTitle : title;
         author = '';
         expectAuthor = true;
       }
@@ -90,6 +92,11 @@ ImportResult parseMarkdownHighlights(
       if (mode != 'quote') flush();
       mode = 'quote';
       buffer.add(trimmed.replaceFirst(RegExp(r'^>\s?'), ''));
+      continue;
+    }
+
+    if (_thematicBreak.hasMatch(line)) {
+      flush();
       continue;
     }
 
