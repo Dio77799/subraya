@@ -35,8 +35,14 @@ class MainActivity : FlutterActivity() {
                     type = mime
                     putExtra(Intent.EXTRA_TITLE, name)
                 }
-                @Suppress("DEPRECATION")
-                startActivityForResult(intent, SAVE_REQUEST)
+                try {
+                    @Suppress("DEPRECATION")
+                    startActivityForResult(intent, SAVE_REQUEST)
+                } catch (e: Exception) {
+                    pendingResult = null
+                    pendingBytes = null
+                    result.error("open", e.message, null)
+                }
             }
     }
 
@@ -55,7 +61,13 @@ class MainActivity : FlutterActivity() {
             return
         }
         try {
-            contentResolver.openOutputStream(uri, "wt")?.use { it.write(bytes) }
+            // "wt" truncates an existing file; some providers only accept "w".
+            val stream = try {
+                contentResolver.openOutputStream(uri, "wt")
+            } catch (e: IllegalArgumentException) {
+                contentResolver.openOutputStream(uri, "w")
+            }
+            stream?.use { it.write(bytes) }
                 ?: throw IllegalStateException("Could not open the file")
             result.success(uri.lastPathSegment ?: "the chosen file")
         } catch (e: Exception) {
