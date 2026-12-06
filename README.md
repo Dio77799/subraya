@@ -104,6 +104,12 @@ can also be offered under a commercial license to organizations. Your code stays
 
 If Subraya helps you, you can support it with the Sponsor button at the top of this page.
 
+## Contributors
+
+Thank you to everyone who helps build this project. When your pull request is merged, a maintainer adds you here with what you did.
+
+- [@Dio77799](https://github.com/Dio77799): author and maintainer
+
 ## License
 
 [AGPL 3.0 or later](LICENSE). Copyright 2026 James Velásquez.
